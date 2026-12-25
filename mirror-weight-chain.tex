@@ -1,0 +1,483 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amssymb,mathtools,graphicx,longtable,array,booktabs,xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\pdflinkmargin=0pt
+\pagestyle{plain}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter
+\def\section{\@startsection{section}{1}\z@{.7\linespacing\@plus\linespacing}{.5\linespacing}{\normalfont\large\bfseries\centering}}
+\makeatother
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pb}{\mathbb P}
+\newcommand{\Bin}{\mathrm{Bin}}
+
+\title[Operator weight in random mirror circuits]{Operator weight in mirror circuits with random pairing, and data from a 56-qubit processor}
+\author{Yitzchak Shmalo}
+\thanks{\textit{Email address:} \texttt{yspennstate@gmail.com}}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\date{December 2026}
+\subjclass[2020]{81P68, 60J10, 60J80, 81P73}
+\keywords{random quantum circuits, mirror benchmarking, operator weight, noisy echo, branching processes, trapped-ion processor}
+
+\begin{document}
+
+\begin{abstract}
+A mirror circuit applies a random circuit and then its inverse. We treat layers of random one-qubit gates and $ZZ$ rotations by $\pi/2$ on randomly paired qubits, with depolarising gate noise, memory noise and readout errors. The mean parities and return probability are then given exactly by a Markov chain on the weight of an operator. For the single-qubit echo we find the limit at fixed depth and, for noise rates of order one over the number of qubits, a limit profile at logarithmic depth. We compare the formulas with published counts from the Quantinuum H2 processor, taking the noise rates from separate calibration runs. The circuits which were run do not pair the qubits independently from layer to layer, so we give predictions both for the average over random pairings and, under the same noise model, for the pairings of the circuits. The return probability and a $16$-qubit parity agree with both within the errors. The single-qubit echo fits only weakly with the pairings of the circuits and does not fit the average over random pairings. The comparison does not separate these formulas from earlier descriptions of noisy echoes through operator size.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Mirror benchmarking runs a circuit followed by its inverse and measures how often the known ideal output is recovered \cite{Proctor,Mayer}. When the circuit is random and mixes quickly, the effect of the noise depends on how far a local operator has spread by the time an error meets it. A noisy echo therefore measures a damping factor averaged along the growth of an operator. This description is due to Schuster and Yao \cite{SchusterYao}, and in the Sachdev--Ye--Kitaev model the growth of operator size was analysed by Roberts, Stanford and Streicher \cite{RSS}. In this paper we write it out exactly for one gate set, find its large-system limits, and compare it with data.
+
+The gate set is that of the mirror circuits with random geometry which DeCross et al.\ ran on the Quantinuum H2 trapped-ion processor \cite{DeCross}. There are $N=2n$ qubits, and the circuit has $L$ forward layers and $L$ mirrored ones, so that the two-qubit depth is $d=2L$. In the model each layer pairs the qubits by a uniformly random perfect matching, independently of the other layers. The circuits which were run instead take their layers from the colour classes of a random regular graph \cite{DeCross}, so that no pair of qubits is used twice; \cref{prop:given} applies to them as they are. The noise consists of two-qubit depolarising noise with Pauli eigenvalue $f$, one-qubit memory noise with eigenvalue $g$, and readout flips with probability $p$; we write $s=1-2p$.
+
+\begin{theorem}[informal form of \cref{thm:chain}]\label{thm:intro1}
+For a set $S$ of $m$ qubits, the mean parity of $S$ equals $s^m(T^L\mathbf 1)_m$, where $T$ is an explicit $(N+1)\times(N+1)$ transition matrix with damping: from an operator on $k$ sites, a number $j$ of pairs is doubly occupied, the factor $f^{2(k-j)}g^{k+k'}$ is collected, and the new weight $k'$ is $k$ plus a $\Bin(k-2j,2/3)$ variable minus a $\Bin(j,4/9)$ variable.
+\end{theorem}
+
+In words, an average over all one-qubit gates and pairings only needs to follow how many qubits the operator occupies.
+
+For the single-qubit echo there is a closed limit. Let $G(x)=\frac53x-\frac89x^2$ and let $\psi$ be the solution of $\psi(5y/3)=G(\psi(y))$ with $\psi'(0)=1$. Let $W$ be the limit of $(3/5)^t\kappa_t$ for the branching process $\kappa_t$ in which each particle has one child with probability $1/3$ and two with probability $2/3$.
+
+\begin{theorem}[\cref{thm:profile}]\label{thm:intro2}
+Let $f=e^{-\alpha/N}$, $g=e^{-\beta/N}$ and $(5/3)^L/N\to\theta$. Then, without the readout factor, the single-qubit echo tends to
+\[
+\E\exp\Big(-\sum_{r\ge1}\big[2\alpha\big(y_r-\tfrac12y_r^2\big)+\beta(y_r+y_{r-1})\big]\Big),\qquad y_r=\psi\big(\theta W(3/5)^r\big).
+\]
+\end{theorem}
+
+The random variable $W$ records how fast the operator grew in the first layers, while it was small; after that the growth follows a deterministic map. \Cref{thm:intro1} is proved in \cref{sec:chain} and \cref{thm:intro2} in \cref{sec:profile}.
+
+The reduction of the average over random gates to a Markov chain on the weight or the support of an operator is a standard tool. Harrow and Low analysed the chain on Pauli strings for gates applied to random pairs of qubits \cite{HarrowLow}, and Brown and Fawzi used the chain on weights to prove decoupling \cite{BrownFawzi}. Dalzell, Hunter-Jones and Brand\~ao used such chains to study anticoncentration, among other architectures on the complete graph \cite{DHB1}, and how local noise turns into white noise \cite{DHB2}. Xu and Swingle derived a master equation for the distribution of operator weight in a Brownian model of coupled clusters of spins, and obtained from it for large clusters a deterministic equation with a small noise term \cite{XuSwingle}. Yoshimura and S\'a studied noisy Loschmidt echoes through operator growth and proved their results for a solvable random circuit model \cite{YoshimuraSa}. Decay formulas for mirror benchmarking under uniform noise were derived by Mayer et al.\ \cite{Mayer} and applied to H2 with random pairings by Moses et al.\ \cite{Moses}. Mi et al.\ compared a Markov model of operator populations, with noise, with out-of-time-order correlators measured on a $53$-qubit superconducting processor \cite{Mi}. We prove the exact transition law for layers made of a random perfect matching with this gate set and this noise, and the limits in \cref{thm:branch,thm:weak,thm:profile}. In \cref{sec:data} we compare the law with the H2 mirror counts, fitting no rate to these counts. The data do not single these results out. The return probability is matched as well by the gate counting formula of \cite{DeCross}, and once one overall scale of the rates is fitted, operator-size rules with other transition probabilities come much closer to the echo, so that the preference for the present rule rests largely on the calibrated rates. That comparison of rules is made for the average over random pairings. The echo itself agrees only weakly with the prediction for the pairings of the circuits (\cref{prop:given}), with a tail probability of $0.011$ when the uncertainties of the calibrated quantities are shared between points, and it does not fit the average over random pairings (\cref{thm:chain}), for which the tail probability is below $0.001$.
+
+The quantity computed is a generating function of operator size. Susskind has conjectured that the size of an operator is dual to the momentum of an infalling particle \cite{Susskind}. That conjecture concerns holographic models; the circuits treated here are not known to have a gravity dual, and nothing below tests the conjecture.
+
+\Cref{sec:model} fixes the model. The exact chain is proved in \cref{sec:chain}, the limits at fixed depth and weak noise in \cref{sec:branch}, and the limit profile in \cref{sec:profile}. \Cref{sec:data} contains the comparison with data and states its limits, \cref{sec:checks} describes numerical checks, and \cref{sec:open} lists open problems. A table of notation is at the end.
+
+\section{The model}\label{sec:model}
+
+There are \phantomsection\label{nt:n}$N=2n$ qubits, initially in the state $\lvert0\rangle^{\otimes N}$. A \emph{layer} \phantomsection\label{nt:ell}$\ell$ applies an independent one-qubit gate \phantomsection\label{nt:u}$u_{\ell,i}$ to each qubit $i$ and then the rotation $\exp(-i\pi Z\otimes Z/4)$ to the two qubits of each pair of a perfect matching \phantomsection\label{nt:Ml}$\mathsf M_\ell$. The forward circuit consists of layers \phantomsection\label{nt:L}$1,\dots,L$, and it is followed by its inverse, up to Pauli gates and rotations about the $Z$ axis which act on the recorded state only by signs, so that the output of the noiseless circuit is a fixed bit string \phantomsection\label{nt:bstr}$\mathbf b$. The two-qubit depth is \phantomsection\label{nt:d}$d=2L$. The gates $u_{\ell,i}$ are independent Haar random elements of \phantomsection\label{nt:SU}$SU(2)$ and the matchings are independent and uniformly distributed, unless the matchings are fixed (\cref{prop:given}).
+
+The noise is as follows.
+\begin{itemize}
+\item After each two-qubit rotation the pair undergoes two-qubit depolarising noise, which multiplies each of the $15$ non-identity Pauli operators by \phantomsection\label{nt:f}$f$. If \phantomsection\label{nt:r}$r$ is the average gate infidelity of this channel, $f=1-4r/3$.
+\item Before each two-qubit layer, in the forward and in the mirrored half, each qubit undergoes depolarising noise which multiplies \phantomsection\label{nt:g}$X$, $Y$, $Z$ by $g$. If \phantomsection\label{nt:rm}$r_{\rm m}$ is its average infidelity, $g=1-2r_{\rm m}$.
+\item Each reported bit is flipped independently with probability \phantomsection\label{nt:p}$p$, and \phantomsection\label{nt:s}$s=1-2p$.
+\end{itemize}
+For a set \phantomsection\label{nt:m}$S$ of $m$ qubits, let \phantomsection\label{nt:ZS}$Z_S$ be the expectation of $\prod_{i\in S}(-1)^{o_i+\mathbf b_i}$, where \phantomsection\label{nt:o}$o$ is the reported string, and let \phantomsection\label{nt:F}$F=\Pb(o=\mathbf b)$. The expectations are over gates, matchings, noise and readout. We write \phantomsection\label{nt:Zone}$Z_1$ for the case $m=1$, the single-qubit echo.
+
+\section{The exact weight chain}\label{sec:chain}
+
+For \phantomsection\label{nt:T}$0\le k,k'\le N$ let
+\begin{equation}\label{eq:T}
+T[k,k']=\sum_j P(j\mid k)\,f^{2(k-j)}g^{k+k'}\,\Pb(U_{k-2j}-V_j=k'-k),
+\end{equation}
+where \phantomsection\label{nt:UV}$U_a$ and $V_a$ are independent with laws $\Bin(a,2/3)$ and $\Bin(a,4/9)$, and
+\begin{equation}\label{eq:Pjk}
+P(j\mid k)=\binom nj\binom{n-j}{k-2j}2^{k-2j}\Big/\binom Nk .
+\end{equation}
+Here \phantomsection\label{nt:Pjk}$P(j\mid k)$ is the probability that exactly \phantomsection\label{nt:j}$j$ pairs of a uniform matching have both qubits in a given set of \phantomsection\label{nt:k}$k$ qubits. Let \phantomsection\label{nt:one}$\mathbf 1$ be the vector with all entries $1$.
+
+\begin{theorem}\label{thm:chain}
+For every set $S$ of $m$ qubits, $Z_S=s^m(T^L\mathbf 1)_m$. Consequently
+\begin{equation}\label{eq:F}
+F=2^{-N}\sum_{m=0}^N\binom Nm s^m(T^L\mathbf 1)_m .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Readout flips are independent of everything else and multiply $Z_S$ by $s^m$, so let $p=0$. Write the input state as $2^{-N}\sum_A Z_A$, the sum over all sets \phantomsection\label{nt:Aset}$A$ of qubits, and expand $Z_S$ in the Heisenberg picture through the mirrored half. The mirrored half is the inverse of the forward half up to Pauli gates and rotations about the $Z$ axis. The Pauli gates commute with the Pauli channels up to signs. The rotations may be chosen as changes of the frame of single qubits, which commute with $\exp(-i\pi Z\otimes Z/4)$ and with the depolarising channels, and a rotation left at the end does not change a measurement in the computational basis. The signs are cancelled by the factors $(-1)^{\mathbf b_i}$. Hence $Z_S$ is obtained from two paths of Pauli strings, one for the input state and one for the observable, which pass through the same gates $u_{1,i}$, rotations of layer $1$, gates $u_{2,i}$, and so on up to layer $L$, where the two strings are paired by the trace.
+
+Let \phantomsection\label{nt:R}$R$ be the rotation matrix of $u_{\ell,i}$ acting on the span of $X,Y,Z$. Haar measure gives \phantomsection\label{nt:kron}$\E R_{ac}R_{a'c'}=\frac13\delta_{aa'}\delta_{cc'}$, and the identity is fixed by $u_{\ell,i}$ while $\E R_{ac}=0$. At layer $1$ this forces the two strings to agree before the gates, so $A=S$, and to agree after them. By induction they agree at every layer, each occupied qubit carries after its gate a uniform element of $\{X,Y,Z\}$, independently of the others, and the signs produced by the rotations appear twice. Thus $Z_S$ is an expectation over a random path of supports starting at $S$, weighted by the noise factors.
+
+Consider one pair. If one qubit is occupied, the rotation keeps the string if the Pauli there is $Z$ and occupies both qubits if it is $X$ or $Y$, which has probability $2/3$. If both are occupied, one qubit becomes empty exactly for the Pauli pairs $(Z,X)$, $(Z,Y)$, $(X,Z)$, $(Y,Z)$, which have probability $4/9$. So if the support has $k$ qubits and $j$ pairs are doubly occupied, the new weight is $k+U_{k-2j}-V_j$. A pair is occupied before the rotation if and only if it is occupied after it, and there are $k-j$ such pairs; each contributes $f$ in either half, hence $f^{2(k-j)}$. In the forward half the memory noise acts before the rotations and sees the weight $k$, while in the mirrored half it sees the weight $k'$ after them, which gives $g^{k+k'}$. Since the matching of a layer is independent of the earlier layers, $j$ has the law \eqref{eq:Pjk} given the current weight. This proves $Z_S=(T^L\mathbf 1)_m$.
+
+Finally $\mathbf 1_{\{o=\mathbf b\}}=2^{-N}\sum_S\prod_{i\in S}(-1)^{o_i+\mathbf b_i}$, which gives \eqref{eq:F}.
+\end{proof}
+
+As the smallest example take $L=1$ and $m=1$. A single qubit meets one pair, so $j=0$. After its one-qubit gate the Pauli operator on the qubit is $Z$ with probability $1/3$, and the rotation leaves it alone; otherwise the operator spreads to both qubits of the pair. Hence $(T\mathbf 1)_1=\frac13f^2g^2+\frac23f^2g^3$.
+
+\begin{proposition}\label{prop:given}
+Fix the matchings $\mathsf M_1,\dots,\mathsf M_L$ and average over the gates and the noise only. Then \phantomsection\label{nt:Mn}$Z_S=s^m\,\E\prod_{\ell=1}^Lf^{2M_\ell}g^{k_{\ell-1}+k_\ell}$, where the supports start at $S$ and evolve on the given pairs by the two rules above, $k_\ell$ is the size of the support after layer $\ell$, and $M_\ell$ is the number of pairs of $\mathsf M_\ell$ which meet the support before layer $\ell$.
+\end{proposition}
+
+\begin{proof}
+This is the proof of \cref{thm:chain} without the step which averages over the matching.
+\end{proof}
+
+\section{Fixed depth and weak noise}\label{sec:branch}
+
+Let \phantomsection\label{nt:kappa}$(\kappa_t)_{t\ge0}$ be the branching process with $\kappa_0=1$ in which each particle has one child with probability $1/3$ and two with probability $2/3$. Put \phantomsection\label{nt:e}$e_0=1$ and
+\begin{equation}\label{eq:e}
+e_t=\tfrac13 g^2f^2\,e_{t-1}\big(1+2g\,e_{t-1}\big).
+\end{equation}
+
+\begin{theorem}\label{thm:branch}
+For all $t$ and $N$,
+\[
+\big|(T^t\mathbf 1)_1-e_t\big|\le\sum_{u<t}\frac{\E[\kappa_u(\kappa_u-1)]}{2(N-1)} .
+\]
+In particular, at fixed depth the single-qubit echo tends to $se_t$ as $N\to\infty$, where $t=L$.
+\end{theorem}
+
+\begin{proof}
+If no pair is ever doubly occupied, the factor collected in layer $u$ is $f^{2\kappa_{u-1}}g^{\kappa_{u-1}+\kappa_u}$. By the branching property the expectation of the product over $t$ layers satisfies \eqref{eq:e}, so it equals $e_t$. Couple the weight chain with $(\kappa_t)$ so that they have the same increment in every layer as long as no pair is doubly occupied. Given weight $k$, the expected number of doubly occupied pairs is $\frac N2\cdot\frac{k(k-1)}{N(N-1)}=\frac{k(k-1)}{2(N-1)}$. The two products lie in $[0,1]$ and differ only if some pair is doubly occupied, which has probability at most the stated sum.
+\end{proof}
+
+The offspring law has mean $5/3$ and finite variance, so \phantomsection\label{nt:W}$\kappa_t(3/5)^t$ converges almost surely and in mean square to a limit $W$ with $\E W=1$, and $W>0$ almost surely because every particle has a child \cite[Chapter I, Theorem 8.1]{Harris}.
+
+\begin{theorem}\label{thm:weak}
+Let \phantomsection\label{nt:eps}$\varepsilon_2=-\ln f$ and $\varepsilon_1=-\ln g$ tend to $0$ and $t$ to infinity so that \phantomsection\label{nt:lambda}$(3\varepsilon_2+4\varepsilon_1)(5/3)^t\to\lambda$. Then \phantomsection\label{nt:phi}$e_t\to\varphi(\lambda)=\E e^{-\lambda W}$. The function $\varphi$ satisfies
+\[
+\varphi(5\lambda/3)=\tfrac13\varphi(\lambda)\big(1+2\varphi(\lambda)\big),\qquad\varphi(0)=1,\quad\varphi'(0)=-1.
+\]
+\end{theorem}
+
+\begin{proof}
+By the proof of \cref{thm:branch}, $e_t=\E\exp\big(-\sum_{u=1}^t[2\varepsilon_2\kappa_{u-1}+\varepsilon_1(\kappa_{u-1}+\kappa_u)]\big)$. Almost surely
+\[
+\sum_{u=1}^t\kappa_{u-1}=\tfrac32W(5/3)^t(1+o(1)),\qquad\sum_{u=1}^t\kappa_u=\tfrac52W(5/3)^t(1+o(1)),
+\]
+so the exponent tends to $-\lambda W$, and bounded convergence applies. The first generation gives \phantomsection\label{nt:Wcopies}$W=\frac35(W_1+\chi W_2)$ in law, with $W_1,W_2$ independent copies of $W$ and $\chi$ an independent Bernoulli variable of mean $2/3$. This is the functional equation. The derivative at $0$ is $-\E W$.
+\end{proof}
+
+\section{The limit profile}\label{sec:profile}
+
+Let \phantomsection\label{nt:G}$G(x)=\frac53x-\frac89x^2$. It increases on $[0,3/4]$ from $0$ to its fixed point $3/4$.
+
+\begin{lemma}\label{lem:psi}
+For $y\ge0$ the limit \phantomsection\label{nt:psi}$\psi(y)=\lim_{n\to\infty}G^{n}\big((3/5)^ny\big)$ exists. It satisfies $\psi(5y/3)=G(\psi(y))$, $0\le\psi(y)\le\min(y,3/4)$, and $\psi(y)\ge y(1-4y/5)$. Moreover $y\mapsto\psi(y)$ is nondecreasing and $\psi(y)/y$ is nonincreasing.
+\end{lemma}
+
+\begin{proof}
+Take $n$ so large that $(3/5)^ny\le3/4$. All iterates then stay in $[0,3/4]$. Since $G(x)\le\frac53x$ and $G$ is increasing there, $G^{n+1}((3/5)^{n+1}y)\le G^n((3/5)^ny)$, so the limit exists and is at most $\min(y,3/4)$. The functional equation follows from the continuity of $G$. Put \phantomsection\label{nt:xi}$x_i=G^i((3/5)^ny)$, so that $x_i\le y(3/5)^{n-i}$ and $x_{i+1}=\frac53x_i(1-\frac8{15}x_i)$. Using $\prod(1-z_i)\ge1-\sum z_i$ when all \phantomsection\label{nt:zvar}$z_i\in[0,1]$, and $\sum_{j\ge1}(3/5)^j=3/2$, one gets $x_n\ge y(1-\frac45y)$ when $y\le 5/4$; the bound is trivial otherwise.
+
+For $x\in(0,3/4]$ the elasticity $xG'(x)/G(x)=(\frac53-\frac{16}9x)/(\frac53-\frac89x)$ lies in $[1/3,1]$. Hence \phantomsection\label{nt:zreal}$\ln G(e^z)$ has slope in $[0,1]$ as a function of $z$, and so do all its iterates. The lower bound shows that $\psi(y)>0$ for small $y>0$, hence for all $y>0$. Passing to the limit, $\ln\psi(e^z)$ is nondecreasing with slope at most $1$. This is the last assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:profile}
+Let \phantomsection\label{nt:alpha}$f=e^{-\alpha/N}$ and $g=e^{-\beta/N}$ with $\alpha,\beta\ge0$ fixed, and let $L=L_N$ satisfy \phantomsection\label{nt:theta}$(5/3)^L/N\to\theta\in(0,\infty)$. With \phantomsection\label{nt:y}$y_r=\psi(\theta W(3/5)^r)$,
+\begin{equation}\label{eq:profile}
+(T^L\mathbf 1)_1\longrightarrow\E\exp\Big(-\sum_{r\ge1}\big[2\alpha\big(y_r-\tfrac12y_r^2\big)+\beta(y_r+y_{r-1})\big]\Big).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let \phantomsection\label{nt:ku}$(k_u)_{0\le u\le L}$ be the weights of the chain without damping, started at $k_0=1$, and \phantomsection\label{nt:ju}$j_u$ the number of doubly occupied pairs in layer $u$. By \cref{thm:chain},
+\[
+(T^L\mathbf 1)_1=\E\exp\Big(-\sum_{u=1}^L\Big[2\alpha\,\frac{k_{u-1}-j_u}N+\beta\,\frac{k_{u-1}+k_u}N\Big]\Big).
+\]
+We show that the exponent converges in probability to the exponent in \eqref{eq:profile}; bounded convergence then gives the claim.
+
+\emph{Early layers.} Let \phantomsection\label{nt:uzero}$u_0=\lfloor0.4\ln N/\ln(5/3)\rfloor$, so that $(5/3)^{u_0}$ is of order $N^{0.4}$. As $\E\kappa_u^2=O((5/3)^{2u})$, the bound in \cref{thm:branch} at time $u_0$ is $O(N^{-0.2})$. Hence with probability tending to $1$ there is no doubly occupied pair up to time $u_0$, $k_u=\kappa_u$ for $u\le u_0$, and $k_{u_0}=W(5/3)^{u_0}(1+o(1))$. The terms with $u\le u_0$ add up to $O(N^{-0.6})$ in probability.
+
+\emph{Concentration.} Given $k_{u-1}=k$, the number $j=j_u$ satisfies $\E j=\frac{k(k-1)}{2(N-1)}$ and
+\[
+\E j(j-1)=n(n-1)\frac{k(k-1)(k-2)(k-3)}{N(N-1)(N-2)(N-3)}\le(\E j)^2,
+\]
+so \phantomsection\label{nt:var}$\operatorname{Var}j\le\E j\le k/2$. Since $\E(k_u\mid j)=k+\frac23(k-2j)-\frac49j=\frac53k-\frac{16}9j$, one finds
+\[
+\E(k_u\mid k_{u-1}=k)=NG(k/N)+\frac{8k(N-k)}{9N(N-1)}=NG(k/N)+O(1),
+\]
+and $\operatorname{Var}(k_u\mid k_{u-1}=k)=O(k)$. By Chebyshev's inequality, $|k_u-\E(k_u\mid k_{u-1})|\le k_{u-1}^{3/4}$ and $|j_u-\E(j_u\mid k_{u-1})|\le k_{u-1}^{3/4}$ fail with probability $O(k_{u-1}^{-1/2})$.
+
+\emph{Following the deterministic map.} Put \phantomsection\label{nt:xz}$x_u=k_u/N$ and $z_u=G^{u-u_0}(x_{u_0})$ for $u\ge u_0$. Since $x_{u_0}\to0$, $z_u$ lies in $[0,3/4]$ and increases with $u$. Fix \phantomsection\label{nt:dprf}$\delta>0$ and consider the event $W\ge\delta$, on which \phantomsection\label{nt:cconst}$k_{u_0}\ge cN^{0.4}$. There are $O(\ln N)$ remaining layers. By a union bound, with probability tending to $1$ the two inequalities above hold at every layer for as long as $k_{u-1}\ge\frac12cN^{0.4}$. Because $G(x)\ge\frac79x$ on $[0,1]$, they give \phantomsection\label{nt:eta}$x_u=G(x_{u-1})(1+\eta_u)$ with $|\eta_u|=O(k_{u-1}^{-1/4})=O(N^{-0.1})$. Since $G\le25/32$ on $[0,1]$, every $x_u$ with $u>u_0$ is at most $25/32+o(1)<15/16$, and on $(0,15/16)$ the elasticity of $G$ lies in $(0,1]$. Therefore
+\[
+\big|\ln x_u-\ln z_u\big|\le\sum_{v=u_0+1}^u\big|\ln(1+\eta_v)\big|=O(N^{-0.1}\ln N),
+\]
+and inductively $k_u$ stays above $\frac12cN^{0.4}$. Hence $x_u=z_u(1+o(1))$ uniformly in $u_0\le u\le L$.
+
+\emph{Identification.} By \cref{lem:psi}, $x_{u_0}=\psi\big(x_{u_0}(1+o(1))\big)$, so $z_u=\psi\big((5/3)^{u-u_0}x_{u_0}(1+o(1))\big)=\psi\big(\theta W(3/5)^{L-u}(1+o(1))\big)$, and the monotonicity of $\psi$ and of $\psi(y)/y$ gives $z_u=y_{L-u}(1+o(1))$. By concentration, $(k_{u-1}-j_u)/N=x_{u-1}-\frac12x_{u-1}^2+O(N^{-1}+k_{u-1}^{3/4}/N)$, and the errors add up to $o(1)$ over the $O(\ln N)$ layers. With $r=L-u+1$ the sum over $u>u_0$ is therefore the sum over $1\le r\le L-u_0$ of the terms of \eqref{eq:profile}, up to $o(1)$, because $y_r\le\theta W(3/5)^r$ makes the series converge geometrically. For the same reason the terms with $r>L-u_0$ tend to $0$. Finally let $\delta\to0$; $\Pb(W<\delta)\to0$ since $W>0$.
+\end{proof}
+
+\section{Comparison with the H2 mirror circuits}\label{sec:data}
+
+\subsection{The circuits and the counts}
+DeCross et al.\ published the circuits, the measured counts, the ideal output of every circuit and their calibration runs \cite{DeCross,Repo}. We use all their mirror circuits on the H2 processor: $N=56$ at two-qubit depths $d=8,10,\dots,20$ and $24$, a second set with $N=40$ at $d=8,10,\dots,20$, and $N=16,24,32,40,48$ at $d=12$. These are $20$ values of $(N,d)$ with $50$ circuits each, and $20$ shots per circuit, except for $100$ shots at $(56,24)$. The files were taken from commit \texttt{b108bb9555ad} of the repository. The one-qubit gates of these circuits have the angle distribution of Haar measure, every two-qubit gate is $\exp(-i\pi Z\otimes Z/4)$, and the second half of each circuit inverts the first up to one-qubit Pauli gates and rotations about the $Z$ axis which are carried out in software; these change the recorded state only by signs. So \cref{sec:model} applies with the pairings read from the files. In each circuit no pair of qubits is used in two forward layers, since the layers are the colour classes of a random regular graph \cite{DeCross}.
+
+\subsection{The noise rates}
+The rates are obtained from the calibration runs of the same authors and not from the mirror circuits. The two-qubit infidelity $r=1.568(38)\cdot10^{-3}$ comes from two-qubit randomised benchmarking at $N=56$. The memory infidelity $r_{\rm m}$ comes, for each set, from one-qubit randomised benchmarking circuits which include the ion transport of a circuit of that size (\cref{tab:rates}). The readout error $p=1.47(9)\cdot10^{-3}$ is the mean of the two values \phantomsection\label{nt:pab}$p(1\,|\,0)=3.8(7)\cdot10^{-4}$ and $p(0\,|\,1)=26(2)\cdot10^{-4}$ used by the authors, so the asymmetry of the readout is not modelled. We fitted $r$ and $r_{\rm m}$ from the raw calibration files; the results agree with the rounded values in the appendix of \cite{DeCross}.
+
+\begin{table}[ht]
+\caption{Memory infidelity per layer and per qubit.}\label{tab:rates}
+\begin{tabular}{lccccccc}
+\toprule
+set & \multicolumn{5}{c}{$d=12$} & $N=56$ & $N=40$\\
+$N$ & $16$ & $24$ & $32$ & $40$ & $48$ & all $d$ & second set\\
+\midrule
+$10^4r_{\rm m}$ & $1.5(4)$ & $2.5(4)$ & $4.2(4)$ & $4.1(5)$ & $4.1(4)$ & $4.0(4)$ & $4.6(5)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observables, predictions and errors}
+For each of the $20$ points we compare the echo $Z_1$, averaged over all qubits, the return probability $F$, and the parity \phantomsection\label{nt:Zsix}$Z_{16}$, averaged over all sets of $16$ qubits; the last average is computed from the number of wrong bits in each shot. Two predictions are used. The first is the average over pairings of \cref{thm:chain}. The second, more appropriate here since the circuits are public, is \cref{prop:given} with the pairings of each circuit, evaluated by sampling the supports and then averaged over the $50$ circuits. For the second the statistical error is the standard error over circuits of the difference between measurement and prediction; for the first it is the standard error of the measurement over circuits. In both cases we add in quadrature, to first order, the effect of the uncertainties of $r$ and $r_{\rm m}$, and in \cref{tab:chi} also that of $p$, which changes none of its entries by more than $0.2$. The values of \phantomsection\label{nt:chi}$\chi^2$ on $20$ points are computed either with these errors treated as independent, or with the covariance matrix in which these uncertainties are shared by all points which use them.
+
+\subsection{Results}
+\Cref{fig:depth,fig:obs,fig:size} show the measurements and the predictions, and \cref{tab:chi} gives the values of $\chi^2$.
+
+\begin{table}[ht]
+\caption{$\chi^2$ on $20$ points. No parameter is fitted to the mirror circuits.}\label{tab:chi}
+\begin{tabular}{llccc}
+\toprule
+prediction & errors & $Z_1$ & $F$ & $Z_{16}$\\
+\midrule
+given pairings & independent & $28.9$ & $19.9$ & $21.8$\\
+given pairings & shared rates & $37.2$ & $26.1$ & $26.6$\\
+average over pairings & independent & $51.7$ & $19.5$ & $20.5$\\
+average over pairings & shared rates & $49.6$ & $25.9$ & $25.8$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the given pairings and independent errors the three values correspond to tail probabilities $0.09$, $0.47$ and $0.35$. With shared rate uncertainties they are $0.011$, $0.16$ and $0.15$. The values for $F$ and $Z_{16}$ are therefore compatible with the errors. For $Z_1$ the agreement is weak: the root mean square difference is $0.016$ and the largest is $0.035$, but the deviations are correlated between neighbouring depths (\cref{fig:depth}), and a model with these rates and no other noise is in some tension with the data at the one per cent level.
+
+The average over independent pairings does worse for $Z_1$: $\chi^2$ is $51.7$ or $49.6$, far in the tail. The reason is the way in which the layers were chosen. The layers of a circuit that was run are colour classes of a regular graph \cite{DeCross}, and in all the mirror circuits used here no pair of qubits occurs in two forward layers, while independent matchings repeat pairs. A pair which has interacted before is more likely than a fresh pair to have both qubits in the support, and then the support grows less. So the independent model puts $Z_1$ too high, by $0.008$ on average and by at most $0.015$ over the $20$ points. If instead the prediction of \cref{prop:given} for $Z_1$ is averaged over random sets of matchings in which no pair is repeated, it agrees with the one for the published circuits within $0.0023$. \Cref{thm:chain} is exact for independent layers and is an approximation for these circuits; \cref{prop:given} applies to them as they are.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_depth.pdf}
+\caption{The echo $Z_1$ against two-qubit depth. Lower panels: measurement minus the prediction for the given pairings. The dashed curve is \cref{thm:profile} with $\alpha=-N\ln f$, $\beta=-N\ln g$ and the factor $s$, evaluated at $\theta=(5/3)^{d/2}/N$ for real $d$; the dotted curve is $se_{d/2}$ from \eqref{eq:e}. Error bars are one standard error over the $50$ circuits, combined with the uncertainty of the rates; in the lower panels the standard error is that of the paired difference.}\label{fig:depth}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_obs.pdf}
+\caption{Return probability $F$ and $16$-qubit parity $Z_{16}$ against depth. The dashed curve in the upper panels is the gate counting formula of \cite{DeCross}. Error bars are as in the upper panels of \cref{fig:depth}.}\label{fig:obs}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_size.pdf}
+\caption{The three observables against the number of qubits at $d=12$. The memory rate depends on $N$ (\cref{tab:rates}). Error bars are as in the upper panels of \cref{fig:depth}.}\label{fig:size}
+\end{figure}
+
+\subsection{How much the result depends on choices}
+\emph{Placement of the memory noise.} The model puts one memory error before each of the $d$ two-qubit layers. The authors note that the first layer of the mirrored half needs no ion transport \cite{DeCross}. Omitting the memory error there gives $\chi^2=57.5$, $16.8$, $15.8$ for $Z_1$, $F$, $Z_{16}$ with independent errors and $39.7$, $22.2$, $21.0$ with shared rates (\cref{fig:resid}). So $F$ and $Z_{16}$ do not separate the two placements, and $Z_1$ favours the model of \cref{sec:model} strongly only when the errors are independent.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_resid.pdf}
+\caption{Deviation divided by its error, for the prediction with the given pairings, under the two placements of the memory noise. The band is two standard errors.}\label{fig:resid}
+\end{figure}
+
+\emph{The comparison was not blind.} The placement of the memory noise in \cref{sec:model} was not fixed before the data were seen. Counting both memory errors of a layer with the weight before the layer gives $\chi^2=55.1$ for $Z_1$ with independent errors and $40.1$ with shared rates.
+
+\emph{Rounding of the rates.} With the two-digit rates and uncertainties printed in \cite{DeCross} instead of the fitted values, namely $r=1.57(5)\cdot10^{-3}$ and the values of $r_{\rm m}$ in \cref{tab:rates}, the $\chi^2$ of $Z_1$ with independent errors is about $26$ for the given pairings and $44.3$ for the average over pairings.
+
+\emph{The limit theorems at these sizes.} The curve of \cref{thm:profile} stays within $0.006$ of the finite chain at $N=56$ with these rates, but on the $20$ points its $\chi^2$ for $Z_1$ is $75$. The fixed-depth formula $se_{d/2}$ is far from the data beyond $d\approx12$ (\cref{fig:depth}), as it ignores collisions; its $\chi^2$ is about $1300$.
+
+\emph{Which qubits are counted.} One may ask whether the data distinguish the support chain from simpler counting rules. \Cref{fig:rules} and \cref{tab:rules} compare the support chain with four other rules, all for the average over pairings. They are the chain in which every pair meeting the support receives a uniformly random non-identity two-qubit Pauli operator (as for a two-qubit $2$-design), so that the probabilities $2/3$ and $4/9$ in \eqref{eq:T} are replaced by $3/5$ and $2/5$; the light cone, with $1$ and $0$; the damping of the $d$ gates and $d$ memory steps on the observed qubit alone; and the damping of all $dN/2$ gates and $dN$ memory steps. Each is also shown with a single factor \phantomsection\label{nt:lams}$\lambda_{\rm s}$ multiplying both $r$ and $r_{\rm m}$ and fitted to the data.
+
+\begin{table}[ht]
+\caption{$\chi^2$ of $Z_1$ for five counting rules (average over pairings, independent errors, with the rate uncertainties taken at the given pairings, which changes the first entry from $51.7$ to $50.6$).}\label{tab:rules}
+\begin{tabular}{lccc}
+\toprule
+rule & $\chi^2$, no fit & best $\lambda_{\rm s}$ & $\chi^2$ at best $\lambda_{\rm s}$\\
+\midrule
+support chain & $50.6$ & $1.06$ & $31.7$\\
+$2$-design chain & $213$ & $1.21$ & $42.7$\\
+light cone & $1798$ & $0.62$ & $53.7$\\
+gates on the qubit & $6611$ & $5.3$ & $1947$\\
+all gates & $58286$ & $0.17$ & $1915$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.72\textwidth]{figures/fig_rules.pdf}
+\caption{Measured against predicted $Z_1$ for the five counting rules with the calibrated rates.}\label{fig:rules}
+\end{figure}
+
+Without a fit the support chain is much closer than the other four, although $50.6$ on $20$ points is not a good fit for it either. With one fitted scale the $2$-design chain and the light cone come much nearer, $42.7$ and $53.7$ against $31.7$. None of these is a good fit and the errors are taken as independent, so the differences are no firm test of the transition probabilities. The clear preference for the support chain holds only when the calibrated rates are taken as given.
+
+\emph{Limits.} The comparison concerns averages over $50$ circuits of one processor, not single circuits. It does not single out the formulas of this paper against earlier descriptions of noisy echoes through operator size \cite{SchusterYao,Mi}, which lead to the same kind of weight chain or damping once their transition probabilities and one overall rate are chosen for these gates. It does not test the noise model itself: the model is stochastic and depolarising, while the authors compiled the two-qubit gates with random frames chosen to turn coherent errors into stochastic ones \cite{DeCross}, and coherent errors with a random sign from gate to gate would lead to similar means (\cref{sec:open}). The return probability does not separate the chain from simple gate counting. The formula $F\approx(1-1.25r-3r_{\rm m})^{N(d-\delta)/2}(1-p)^N$ of \cite{DeCross}, in which the authors fitted the depth shift \phantomsection\label{nt:shift}$\delta=1.12$ to numerical simulations, gives $\chi^2=16.8$ on these $20$ points; with $\delta=0$ it gives $61.6$.
+
+\section{Numerical checks}\label{sec:checks}
+
+The formulas were checked against simulations which do not use the Pauli-path argument.
+
+\emph{Exact small system.} For $N=4$ and $L=1,2,3$ the average over pairings and noise was computed by following the whole vector of $4^4$ Pauli coefficients, with the average over each one-qubit gate taken over the $24$ Clifford gates, which have the same second moments as Haar measure. The result agrees with \cref{thm:chain,prop:given} to rounding error, for every set $S$. For $N=6$, $L=3$ and one choice of pairings, a computation with sampled one-qubit gates agrees with \cref{prop:given} within sampling error for every set $S$ of one qubit.
+
+\emph{Simulation of the published circuits.} The $50$ circuits with $N=16$, $d=12$ were simulated gate by gate on state vectors with random Pauli errors at the calibrated rates. This gives $Z_1=0.900(2)$ and $F=0.789(4)$, where the errors are those of the sampling of noise. The values from \cref{prop:given} are $0.897$ and $0.786$; the processor gave $0.892(7)$ and $0.784(11)$.
+
+\emph{Random circuits from the ensemble.} \Cref{tab:synth} compares \cref{thm:chain} with such simulations of $40$ (at $N=16$) and $30$ (at $N=20$) random circuits, with $100$ noise samples for each circuit at $N=16$ and $40$ at $N=20$.
+
+\begin{table}[ht]
+\caption{Theory and simulation of random mirror circuits; standard errors over circuits in brackets.}\label{tab:synth}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+$N,d$ & $16,8$ & $16,12$ & $16,16$ & $16,20$ & $16,24$ & $20,12$ & $20,16$ & $20,20$\\
+\midrule
+$Z_1$, theory & $.9542$ & $.9047$ & $.8448$ & $.7840$ & $.7261$ & $.8878$ & $.8104$ & $.7310$\\
+$Z_1$, simulation & $.9549(6)$ & $.9044(12)$ & $.8453(18)$ & $.7843(21)$ & $.7234(21)$ & $.8947(24)$ & $.8085(43)$ & $.7336(48)$\\
+$F$, theory & $.8496$ & $.7868$ & $.7283$ & $.6740$ & $.6238$ & $.7174$ & $.6437$ & $.5775$\\
+$F$, simulation & $.8499(4)$ & $.7860(5)$ & $.7278(5)$ & $.6739(6)$ & $.6231(6)$ & $.7201(11)$ & $.6430(14)$ & $.5771(12)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seven columns agree within $1.6$ standard errors. In the column $(20,12)$ the simulation is higher by $2.9$ standard errors for $Z_1$ and $2.5$ for $F$. A second sample of $30$ circuits gives $Z_1=0.8901(18)$ and $F=0.7185(14)$; the $60$ circuits together give $Z_1=0.8924(15)$, still three standard errors above the theory. We have no explanation. The difference, $0.005$, is smaller than the errors of the measurements in \cref{sec:data}.
+
+\emph{The limit profile.} \Cref{tab:limit} compares $(T^L\mathbf 1)_1$ with the right side of \eqref{eq:profile} for $\alpha=1$, $\beta=1/4$, with $L$ the integer nearest to $\ln N/\ln(5/3)$ and $\theta=(5/3)^L/N$. The limit was evaluated by sampling $W$, with standard error at most $2.1\cdot10^{-4}$. \Cref{fig:profile} shows the same convergence over a range of $\theta$, and the weights of the chain, which grow geometrically and then settle near $3N/4$.
+
+\begin{table}[ht]
+\caption{Finite chain against the limit of \cref{thm:profile}.}\label{tab:limit}
+\begin{tabular}{lccccc}
+\toprule
+$N$ & $56$ & $128$ & $256$ & $512$ & $1024$\\
+\midrule
+$\theta$ & $1.06$ & $0.78$ & $1.08$ & $0.90$ & $1.25$\\
+chain & $0.0949$ & $0.1476$ & $0.0972$ & $0.1250$ & $0.0800$\\
+limit & $0.1005$ & $0.1516$ & $0.0988$ & $0.1261$ & $0.0804$\\
+difference & $-0.0056$ & $-0.0040$ & $-0.0016$ & $-0.0011$ & $-0.0004$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_profile.pdf}
+\caption{Left: the limit of \cref{thm:profile} and the finite chain for $\alpha=1$, $\beta=1/4$. Right: the law of the weight after each layer of the undamped chain started at one qubit, $N=56$; the dashed line is $3N/4$.}\label{fig:profile}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+
+\emph{Typical fixed pairings.} Let the matchings be drawn once and then fixed. Does $\E Z_1$, averaged over the gates, still converge to the limit of \cref{thm:profile} for most choices? The proof of \cref{thm:chain} averages over the matching of a layer to make the number of doubly occupied pairs depend on the support only through its size. For a fixed matching it depends on which qubits are occupied, and the weight alone is no longer a Markov chain.
+
+\emph{Rate of convergence.} \Cref{tab:limit} suggests an error of smaller order than $N^{-1/2}$ in \cref{thm:profile}. The proof bounds the relative fluctuation of the weight after time $u_0$ by $O(N^{-0.1})$ with Chebyshev's inequality, and disposes of the event $W<\delta$ only qualitatively. What is the true order of the difference?
+
+\emph{Coherent errors.} If each rotation is over-rotated by an angle with an independent uniformly random sign, the average over that sign is a Pauli channel, and the method applies with another transition matrix. If the signs are fixed, the channel is not a Pauli channel: errors at a gate and at its mirror image can add in phase or cancel, and after the average over the one-qubit gates the two Pauli paths through such a pair of gates need no longer agree. The proof of \cref{thm:chain} stops at that step. In simulations of random circuits with $N=10$, $d=12$ and the same average infidelity, depolarising errors give $Z_1=0.915(2)$, coherent errors with the sign repeated in the mirror gate $0.849(3)$, with the opposite sign $0.976(1)$, and with an independent random sign $0.907(4)$. Which compilation frames of the mirrored half make the coherent echo provably close to a stochastic one?
+
+\emph{Fluctuations between circuits.} What is the variance of $Z_1$ over the circuits of the ensemble? The proof of \cref{thm:chain} uses only second moments of the one-qubit gates, which force the two Pauli paths to agree. The variance involves four paths and fourth moments, under which the paths need not agree in pairs and we do not know that the weights can be made nonnegative.
+
+\emph{Other layouts.} For gates on a fixed lattice the support cannot be replaced by its size, and the limit of the echo at weak noise is governed by the front of the light cone. The proofs above use that a small support rarely has two qubits in one pair, and on a line neighbouring sites are occupied from the first layers. Is there a corresponding profile for random circuits in one dimension with the two-qubit gate used here?
+
+\section*{Data and code availability}
+The circuits, counts and calibration runs are those published by their authors at \url{https://github.com/Quantinuum/random-circuit-sampling}, commit \path{b108bb9555ad01520f6543c10aee4e477f218fa4}; that repository carries no licence for redistribution, and its files are not copied here. The programs, the quantities derived from the public files and the compiled paper are at \url{https://github.com/yspennstate/mirror-weight-chain}. The research methodology is documented at \url{https://github.com/yspennstate/math-brain-public}, and the Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+The author acknowledges the Math Brain~\cite{MathBrain,MathBrainPaper} and Brain Framework~\cite{BrainFramework}
+research infrastructure used during this study.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the
+Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\clearpage
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a broader research project on AI proving problems. A Claude agent (Claude Sonnet 5.6, Anthropic) searched for public experimental data on operator spreading, derived the transition law of \cref{thm:chain} and the limits of \cref{thm:branch,thm:weak,thm:profile}, wrote the programs for the predictions and simulations, and made the first comparison with the H2 counts. A second Claude agent (Claude Sonnet 5.6) checked the proofs line by line, wrote a separate solver and reran the comparison from the public files, compared the description of the data and several of the cited works with their sources, and prepared the manuscript and figures. A third Claude agent (Claude Sonnet 5.6) checked the proofs again, tested \cref{thm:chain,thm:branch} and \cref{prop:given} by exact computation on small systems, recomputed the comparison numbers with its own programs, examined how the layers of the run circuits were chosen, searched for earlier work, and revised the text. The proofs are written out in the paper. The simulations use floating-point arithmetic and random sampling; they are checks and no part of any proof. The programs are described under Data and code availability. No proof assistant was used, and no independent check by a person is claimed.
+
+The circuits, data and calibration are due to DeCross et al.\ \cite{DeCross}. The use of operator size to describe noisy echoes is due to Schuster and Yao \cite{SchusterYao}, and the reduction of averaged random circuits to weight chains is standard \cite{DHB1,Mi}. The author directed the work. The author takes full responsibility for the mathematical claims, citations and any remaining errors.
+
+\clearpage
+\begin{thebibliography}{99}\small
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework: public description of the method}, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{BrownFawzi} W.~Brown and O.~Fawzi, \emph{Decoupling with random quantum circuits}, Comm. Math. Phys. \textbf{340} (2015), 867--900, arXiv:1307.0632.
+\bibitem{DHB1}A.~M. Dalzell, N.~Hunter-Jones and F.~G.~S.~L. Brand\~ao, \emph{Random quantum circuits anticoncentrate in log depth}, PRX Quantum \textbf{3} (2022), 010333, arXiv:2011.12277.
+\bibitem{DHB2} A.~M. Dalzell, N.~Hunter-Jones and F.~G.~S.~L. Brand\~ao, \emph{Random quantum circuits transform local noise into global white noise}, Comm. Math. Phys. \textbf{405} (2024), no.~3, article 78, arXiv:2111.14907.
+\bibitem{DeCross} M.~DeCross, R.~Haghshenas, M.~Liu et~al., \emph{The computational power of random quantum circuits in arbitrary geometries}, Phys. Rev. X \textbf{15} (2025), 021052, arXiv:2406.02501.
+\bibitem{HarrowLow} A.~W. Harrow and R.~A. Low, \emph{Random quantum circuits are approximate 2-designs}, Comm. Math. Phys. \textbf{291} (2009), 257--302, arXiv:0802.1919.
+\bibitem{Harris}T.~E. Harris, \emph{The theory of branching processes}, Springer, Berlin, 1963.
+\bibitem{MathBrain} Y.~Shmalo, \emph{Math Brain}, public research repository, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, preprint, 2026, \href{https://doi.org/10.5281/zenodo.24156239}{doi:10.5281/zenodo.24156239}.
+\bibitem{Mayer} K.~Mayer, A.~Hall, T.~Gatterman, S.~K. Halit, K.~Lee, J.~Bohnet, D.~Gresh, A.~Hankin, K.~Gilmore, J.~Gerber and J.~Gaebler, \emph{Theory of mirror benchmarking and demonstration on a quantum computer}, preprint, 2021, arXiv:2108.10431.
+\bibitem{Mi} X.~Mi, P.~Roushan, C.~Quintana, S.~Mandr\`a, J.~Marshall, C.~Neill, F.~Arute, K.~Arya, J.~Atalaya, R.~Babbush, J.~C.~Bardin, R.~Barends, A.~Bengtsson, S.~Boixo, A.~Bourassa, M.~Broughton, B.~B.~Buckley, D.~A.~Buell, B.~Burkett, N.~Bushnell, Z.~Chen, B.~Chiaro, R.~Collins, W.~Courtney, S.~Demura, A.~R.~Derk, A.~Dunsworth, D.~Eppens, C.~Erickson, E.~Farhi, A.~G.~Fowler, B.~Foxen, C.~Gidney, M.~Giustina, J.~A.~Gross, M.~P.~Harrigan, S.~D.~Harrington, J.~Hilton, A.~Ho, S.~Hong, T.~Huang, W.~J.~Huggins, L.~B.~Ioffe, S.~V.~Isakov, E.~Jeffrey, Z.~Jiang, C.~Jones, D.~Kafri, J.~Kelly, S.~Kim, A.~Kitaev, P.~V.~Klimov, A.~N.~Korotkov, F.~Kostritsa, D.~Landhuis, P.~Laptev, E.~Lucero, O.~Martin, J.~R.~McClean, T.~McCourt, M.~McEwen, A.~Megrant, K.~C.~Miao, M.~Mohseni, W.~Mruczkiewicz, J.~Mutus, O.~Naaman, M.~Neeley, M.~Newman, M.~Y.~Niu, T.~E.~O'Brien, A.~Opremcak, E.~Ostby, B.~Pato, A.~Petukhov, N.~Redd, N.~C.~Rubin, D.~Sank, K.~J.~Satzinger, V.~Shvarts, D.~Strain, M.~Szalay, M.~D.~Trevithick, B.~Villalonga, T.~White, Z.~J.~Yao, P.~Yeh, A.~Zalcman, H.~Neven, I.~Aleiner, K.~Kechedzhi, V.~Smelyanskiy and Y.~Chen, \emph{Information scrambling in quantum circuits}, Science \textbf{374} (2021), 1479--1483, arXiv:2101.08870.
+\bibitem{Moses} S.~A.~Moses, C.~H.~Baldwin, M.~S.~Allman, R.~Ancona, L.~Ascarrunz, C.~Barnes, J.~Bartolotta, B.~Bjork, P.~Blanchard, M.~Bohn, J.~G.~Bohnet, N.~C.~Brown, N.~Q.~Burdick, W.~C.~Burton, S.~L.~Campbell, J.~P.~Campora III, C.~Carron, J.~Chambers, J.~W.~Chan, Y.~H.~Chen, A.~Chernoguzov, E.~Chertkov, J.~Colina, J.~P.~Curtis, R.~Daniel, M.~DeCross, D.~Deen, C.~Delaney, J.~M.~Dreiling, C.~T.~Ertsgaard, J.~Esposito, B.~Estey, M.~Fabrikant, C.~Figgatt, C.~Foltz, M.~Foss-Feig, D.~Francois, J.~P.~Gaebler, T.~M.~Gatterman, C.~N.~Gilbreth, J.~Giles, E.~Glynn, A.~Hall, A.~M.~Hankin, A.~Hansen, D.~Hayes, B.~Higashi, I.~M.~Hoffman, B.~Horning, J.~J.~Hout, R.~Jacobs, J.~Johansen, L.~Jones, J.~Karcz, T.~Klein, P.~Lauria, P.~Lee, D.~Liefer, C.~Lytle, S.~T.~Lu, D.~Lucchetti, A.~Malm, M.~Matheny, B.~Mathewson, K.~Mayer, D.~B.~Miller, M.~Mills, B.~Neyenhuis, L.~Nugent, S.~Olson, J.~Parks, G.~N.~Price, Z.~Price, M.~Pugh, A.~Ransford, A.~P.~Reed, C.~Roman, M.~Rowe, C.~Ryan-Anderson, S.~Sanders, J.~Sedlacek, P.~Shevchuk, P.~Siegfried, T.~Skripka, B.~Spaun, R.~T.~Sprenkle, R.~P.~Stutz, M.~Swallows, R.~I.~Tobey, A.~Tran, T.~Tran, E.~Vogt, C.~Volin, J.~Walker, A.~M.~Zolot and J.~M.~Pino, \emph{A race-track trapped-ion quantum processor}, Phys. Rev. X \textbf{13} (2023), 041052, arXiv:2305.03828.
+\bibitem{Proctor} T.~Proctor, S.~Seritan, K.~Rudinger, E.~Nielsen, R.~Blume-Kohout and K.~Young, \emph{Scalable randomized benchmarking of quantum computers using mirror circuits}, Phys. Rev. Lett. \textbf{129} (2022), 150502, arXiv:2112.09853.
+\bibitem{Repo} Quantinuum, \emph{random-circuit-sampling}, data repository of \cite{DeCross}, 2024, \url{https://github.com/Quantinuum/random-circuit-sampling}, commit \texttt{b108bb9555ad}.
+\bibitem{RSS} D.~A. Roberts, D.~Stanford and A.~Streicher, \emph{Operator growth in the SYK model}, J. High Energy Phys. \textbf{2018} (2018), no.~6, 122, arXiv:1802.02633.
+\bibitem{SchusterYao} T.~Schuster and N.~Y. Yao, \emph{Operator growth in open quantum systems}, Phys. Rev. Lett. \textbf{131} (2023), 160402, arXiv:2208.12272.
+\bibitem{Susskind} L.~Susskind, \emph{Why do things fall?}, preprint, 2018, arXiv:1802.01198.
+\bibitem{XuSwingle} S.~Xu and B.~Swingle, \emph{Locality, quantum fluctuations, and scrambling}, Phys. Rev. X \textbf{9} (2019), 031048, arXiv:1805.05376.
+\bibitem{YoshimuraSa} T.~Yoshimura and L.~S\'a, \emph{Dynamics of Loschmidt echoes from operator growth in noisy quantum many-body systems}, Phys. Rev. B \textbf{113} (2026), 144306, arXiv:2509.01585.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}
+{\small\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+\hline Symbol & Meaning & Section & Definition\\ \hline\endfirsthead
+\hline Symbol & Meaning & Section & Definition\\ \hline\endhead
+\hline\endfoot
+$N$, $n=N/2$ & number of qubits; number of pairs in a matching & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:n]{p.~\pageref*{nt:n}}\\
+$\ell$ & index of a layer & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:ell]{p.~\pageref*{nt:ell}}\\
+$u_{\ell,i}$ & one-qubit gate on qubit $i$ in layer $\ell$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:u]{p.~\pageref*{nt:u}}\\
+$\mathsf M_\ell$ & perfect matching of layer $\ell$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:Ml]{p.~\pageref*{nt:Ml}}\\
+$L$ & number of forward layers & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:L]{p.~\pageref*{nt:L}}\\
+$\mathbf b$ & output string of the noiseless circuit & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:bstr]{p.~\pageref*{nt:bstr}}\\
+$d$ & two-qubit depth, $2L$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:d]{p.~\pageref*{nt:d}}\\
+$f$ & Pauli eigenvalue of the two-qubit depolarising noise & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:f]{p.~\pageref*{nt:f}}\\
+$r$ & average infidelity of a two-qubit gate & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:r]{p.~\pageref*{nt:r}}\\
+$g$ & Pauli eigenvalue of the memory noise & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:g]{p.~\pageref*{nt:g}}\\
+$r_{\rm m}$ & average infidelity of the memory noise & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:rm]{p.~\pageref*{nt:rm}}\\
+$p$ & probability of a readout flip & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:p]{p.~\pageref*{nt:p}}\\
+$s$ & readout factor $1-2p$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:s]{p.~\pageref*{nt:s}}\\
+$S$, $m$ & set of qubits and its size & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:m]{p.~\pageref*{nt:m}}\\
+$Z_S$ & mean parity of the outputs in $S$, relative to $\mathbf b$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:ZS]{p.~\pageref*{nt:ZS}}\\
+$o$ & reported output string & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:o]{p.~\pageref*{nt:o}}\\
+$F$ & probability of reporting $\mathbf b$ (return probability) & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:F]{p.~\pageref*{nt:F}}\\
+$Z_1$ & single-qubit echo, $Z_S$ with $m=1$ & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:Zone]{p.~\pageref*{nt:Zone}}\\
+$X$, $Y$, $Z$ & Pauli matrices & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:g]{p.~\pageref*{nt:g}}\\
+$T$ & transition matrix of the damped weight chain & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \eqref{eq:T}, \hyperref[nt:T]{p.~\pageref*{nt:T}}\\
+$U_a$, $V_a$ & binomial variables with laws $\Bin(a,2/3)$, $\Bin(a,4/9)$ & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:UV]{p.~\pageref*{nt:UV}}\\
+$\Bin$ & binomial law, with its number of trials and success probability & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:UV]{p.~\pageref*{nt:UV}}\\
+$\E$, $\Pb$ & expectation and probability & \hyperref[sec:model]{\S\ref*{sec:model}}, \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:F]{p.~\pageref*{nt:F}}, \hyperref[nt:Mn]{p.~\pageref*{nt:Mn}}\\
+$P(j\mid k)$ & law of the number of doubly occupied pairs & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \eqref{eq:Pjk}, \hyperref[nt:Pjk]{p.~\pageref*{nt:Pjk}}\\
+$j$ & number of pairs with both qubits in the support & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \eqref{eq:Pjk}, \hyperref[nt:j]{p.~\pageref*{nt:j}}\\
+$k$, $k'$ & size of the support before and after a layer & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \eqref{eq:T}, \hyperref[nt:k]{p.~\pageref*{nt:k}}\\
+$\mathbf 1$ & vector with all entries $1$ & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:one]{p.~\pageref*{nt:one}}\\
+$R$ & rotation matrix of a one-qubit gate on the Pauli operators & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:R]{p.~\pageref*{nt:R}}\\
+$M_\ell$ & number of pairs of $\mathsf M_\ell$ meeting the support & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:Mn]{p.~\pageref*{nt:Mn}}\\
+$\kappa_t$ & size of generation $t$ of the branching process & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:kappa]{p.~\pageref*{nt:kappa}}\\
+$e_t$ & echo of the branching process & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \eqref{eq:e}, \hyperref[nt:e]{p.~\pageref*{nt:e}}\\
+$W$ & limit of $(3/5)^t\kappa_t$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:W]{p.~\pageref*{nt:W}}\\
+$\varepsilon_1$, $\varepsilon_2$ & $-\ln g$ and $-\ln f$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:eps]{p.~\pageref*{nt:eps}}\\
+$\lambda$ & limit of $(3\varepsilon_2+4\varepsilon_1)(5/3)^t$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:lambda]{p.~\pageref*{nt:lambda}}\\
+$\varphi$ & Laplace transform of $W$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:phi]{p.~\pageref*{nt:phi}}\\
+$G$ & mean one-layer map of the density of the support & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:G]{p.~\pageref*{nt:G}}\\
+$\psi$ & limit of the iterates $G^n((3/5)^ny)$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:psi]{p.~\pageref*{nt:psi}}\\
+$\alpha$, $\beta$ & rescaled noise rates, $f=e^{-\alpha/N}$, $g=e^{-\beta/N}$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:alpha]{p.~\pageref*{nt:alpha}}\\
+$\theta$ & limit of $(5/3)^L/N$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:theta]{p.~\pageref*{nt:theta}}\\
+$y_r$ & value of $\psi$ at $\theta W(3/5)^r$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \eqref{eq:profile}, \hyperref[nt:y]{p.~\pageref*{nt:y}}\\
+$r$ (index) & number of layers counted from the last one & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \eqref{eq:profile}, \hyperref[nt:y]{p.~\pageref*{nt:y}}\\
+$u$ (index) & index of a layer in the proofs, $0$ for the start & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:ku]{p.~\pageref*{nt:ku}}\\
+$k_u$ & size of the support after layer $u$, without damping & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:ku]{p.~\pageref*{nt:ku}}\\
+$j_u$ & number of doubly occupied pairs in layer $u$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:ju]{p.~\pageref*{nt:ju}}\\
+$u_0$ & last layer of the early stage & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:uzero]{p.~\pageref*{nt:uzero}}\\
+$x_u$, $z_u$ & density $k_u/N$ and its deterministic approximation & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:xz]{p.~\pageref*{nt:xz}}\\
+$\eta_u$ & relative error of one step of the density & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:eta]{p.~\pageref*{nt:eta}}\\
+$\delta$ (proof) & lower cut-off for $W$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:dprf]{p.~\pageref*{nt:dprf}}\\
+$\ln$ & natural logarithm & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:uzero]{p.~\pageref*{nt:uzero}}\\
+$O(\cdot)$, $o(1)$ & order notation as $N\to\infty$ (or $t\to\infty$ in \cref{thm:weak}) & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:uzero]{p.~\pageref*{nt:uzero}}\\
+$Z_{16}$ & parity averaged over all sets of $16$ qubits & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[nt:Zsix]{p.~\pageref*{nt:Zsix}}\\
+$\chi^2$ & sum of squared deviations in units of their errors & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[nt:chi]{p.~\pageref*{nt:chi}}\\
+$\chi$ (variable) & Bernoulli variable of mean $2/3$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:Wcopies]{p.~\pageref*{nt:Wcopies}}\\
+$\lambda_{\rm s}$ & common factor on $r$ and $r_{\rm m}$ & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[nt:lams]{p.~\pageref*{nt:lams}}\\
+$\delta$ (formula) & depth shift in the gate counting formula & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[nt:shift]{p.~\pageref*{nt:shift}}\\
+$i$, $t$ & indices of a qubit and of a generation & \hyperref[sec:model]{\S\ref*{sec:model}}, \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:u]{p.~\pageref*{nt:u}}, \hyperref[nt:kappa]{p.~\pageref*{nt:kappa}}\\
+$A$ & set of qubits labelling a term of the input state & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:Aset]{p.~\pageref*{nt:Aset}}\\
+$W_1$, $W_2$ & independent copies of $W$ & \hyperref[sec:branch]{\S\ref*{sec:branch}} & \hyperref[nt:Wcopies]{p.~\pageref*{nt:Wcopies}}\\
+$x$, $y$ & arguments of the maps $G$ and $\psi$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:G]{p.~\pageref*{nt:G}}, \hyperref[nt:psi]{p.~\pageref*{nt:psi}}\\
+$x_i$ & iterates of $G$ in the proof of the lemma on $\psi$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:xi]{p.~\pageref*{nt:xi}}\\
+$\operatorname{Var}$ & variance & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:var]{p.~\pageref*{nt:var}}\\
+$c$ & constant in the lower bound for the support & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:cconst]{p.~\pageref*{nt:cconst}}\\
+$p(1\,|\,0)$, $p(0\,|\,1)$ & probabilities of reading $1$ after preparing $0$, and of reading $0$ after preparing $1$ & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[nt:pab]{p.~\pageref*{nt:pab}}\\
+$\delta_{aa'}$, $\delta_{cc'}$ & Kronecker delta; the indices $a$, $a'$, $c$, $c'$ run over $X$, $Y$, $Z$ & \hyperref[sec:chain]{\S\ref*{sec:chain}} & \hyperref[nt:kron]{p.~\pageref*{nt:kron}}\\
+$SU(2)$ & group of unitary $2\times2$ matrices of determinant one & \hyperref[sec:model]{\S\ref*{sec:model}} & \hyperref[nt:SU]{p.~\pageref*{nt:SU}}\\
+$n$ (index) & number of iterations of $G$ which tends to infinity in the definition of $\psi$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:psi]{p.~\pageref*{nt:psi}}\\
+$z_i$ & numbers in $[0,1]$ in the proof of the lemma on $\psi$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:zvar]{p.~\pageref*{nt:zvar}}\\
+$z$ & real variable in $\psi(e^z)$ and $G(e^z)$ & \hyperref[sec:profile]{\S\ref*{sec:profile}} & \hyperref[nt:zreal]{p.~\pageref*{nt:zreal}}\\
+\end{longtable}}
+\end{document}
